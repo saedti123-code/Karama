@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المنيو الإلكتروني</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #18181d;
+      --surface-hover: #22222a;
+      --border: #2a2a35;
+      --text: #f5f5f7;
+      --muted: #9e9ea9;
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --whatsapp: #25d366;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Cairo", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 100px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* الهيدر */
+    header {
+      text-align: center;
+      padding: 20px 12px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    /* شريط الأقسام */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn.active {
+      background: var(--accent);
+      color: #000;
+      border-color: var(--accent);
+    }
+
+    /* قائمة الأصناف */
+    .menu-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: background 0.2s ease;
+    }
+
+    .card:hover {
+      background: var(--surface-hover);
+    }
+
+    .item-info {
+      flex: 1;
+    }
+
+    .item-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .item-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .item-price {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn.add {
+      background: var(--accent);
+      color: #000;
+    }
+
+    .qty-val {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    /* شريط السلة العائم */
+    .cart-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      width: calc(100% - 32px);
+      max-width: 568px;
+      background: var(--surface);
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 100;
+    }
+
+    .cart-bar.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .cart-summary strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--accent);
+    }
+
+    .cart-summary span {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .open-cart-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    /* نافذة تأكيد الطلب (Modal) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 600px;
+      border-radius: 24px 24px 0 0;
+      padding: 20px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.2rem;
+    }
+
+    .close-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .cart-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .note-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+      resize: none;
+    }
+
+    .whatsapp-btn {
+      width: 100%;
+      background: var(--whatsapp);
+      color: #000;
+      border: none;
+      padding: 14px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 id="restName">مطعم الشيف</h1>
+      <p id="restSub">اختر طلباتك وأرسلها مباشرة عبر واتساب</p>
+    </header>
+
+    <div class="categories" id="categories"></div>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+
+  <!-- شريط السلة السفلي -->
+  <div class="cart-bar" id="cartBar">
+    <div class="cart-summary">
+      <strong id="barTotal">0 ل.س</strong>
+      <span id="barCount">0 أصناف في السلة</span>
+    </div>
+    <button class="open-cart-btn" onclick="openModal()">مراجعة الطلب</button>
+  </div>
+
+  <!-- نافذة إرسال الطلب -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>ملخص طلبك</h2>
+        <button class="close-btn" onclick="closeModal(event, true)">✕</button>
+      </div>
+      <div class="cart-list" id="cartList"></div>
+      <div class="cart-row" style="border:none; font-weight:800; color:var(--accent); font-size:1.05rem;">
+        <span>الإجمالي</span>
+        <span id="modalTotal">0 ل.س</span>
+      </div>
+      <textarea id="orderNote" class="note-input" rows="2" placeholder="رقم الطاولة أو ملاحظات (بدون مخلل، توصيل...)"></textarea>
+      <button class="whatsapp-btn" onclick="sendToWhatsApp()">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+
+  <script>
+    // === إعدادات المطعم (عدّل هنا فقط) ===
+    const CONFIG = {
+      restaurantName: "مطعم الكرامة",
+      subtitle: "أشهى الوجبات السريعة • توصيل وطلبات داخلية",
+      currency: "ل.س",
+      whatsappNumber: "963900000000", // ضع رقم المطعم بدون + أو أصفار بالبداية
+    };
+
+    // === الأقسام ===
+    const CATEGORIES = ["الكل", "سندويش", "وجبات", "مشروبات"];
+
+    // === الأصناف (أضف أو عدّل الأسعار هنا بسهولة) ===
+    const MENU_ITEMS = [
+      { id: 1, name: "شاورما عربي دبل", desc: "دجاج مشوي على الفحم مع ثوم ومخلل وبطاطا", price: 45000, category: "وجبات" },
+      { id: 2, name: "سندويش شاورما صمون", desc: "ثومية، مخلل، دبس رمان", price: 22000, category: "سندويش" },
+      { id: 3, name: "برغر لحم كلاسيك", desc: "شريحة لحم 150غ، جبنة شيدر، خس، صوص خاص", price: 50000, category: "سندويش" },
+      { id: 4, name: "وجبة كريسبي 5 قطع", desc: "مع بطاطا وكول سلو وخبز وكريم ثوم", price: 65000, category: "وجبات" },
+      { id: 5, name: "بطاطا مقلية حجم كبير", desc: "مقرمشة مع بهارات خاصة", price: 18000, category: "وجبات" },
+      { id: 6, name: "بيبسي / كولا بارد", desc: "علبة 330 مل", price: 10000, category: "مشروبات" },
+      { id: 7, name: "عيران طازج", desc: "بارد ومنعش", price: 8000, category: "مشروبات" },
+    ];
+    // === نهاية قسم التعديل ===
+
+    document.getElementById("restName").textContent = CONFIG.restaurantName;
+    document.getElementById("restSub").textContent = CONFIG.subtitle;
+    document.title = CONFIG.restaurantName + " | المنيو";
+
+    let activeCategory = "الكل";
+    const cart = {};
+
+    const formatPrice = (n) => n.toLocaleString("en-US") + " " + CONFIG.currency;
+
+    function renderCategories() {
+      const el = document.getElementById("categories");
+      el.innerHTML = CATEGORIES.map(
+        (cat) => `<button class="cat-btn ${cat === activeCategory ? "active" : ""}" onclick="setCategory('${cat}')">${cat}</button>`
+      ).join("");
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const el = document.getElementById("menuGrid");
+      const filtered = activeCategory === "الكل" ? MENU_ITEMS : MENU_ITEMS.filter((i) => i.category === activeCategory);
+
+      el.innerHTML = filtered.map((item) => {
+        const qty = cart[item.id] || 0;
+        return `
+          <div class="card">
+            <div class="item-info">
+              <div class="item-name">${item.name}</div>
+              <div class="item-desc">${item.desc}</div>
+              <div class="item-price">${formatPrice(item.price)}</div>
+            </div>
+            <div class="qty-controls">
+              ${qty > 0 ? `<button class="qty-btn" onclick="updateQty(${item.id}, -1)">−</button><span class="qty-val">${qty}</span>` : ""}
+              <button class="qty-btn add" onclick="updateQty(${item.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function updateQty(id, delta) {
+      const next = (cart[id] || 0) + delta;
+      if (next <= 0) delete cart[id];
+      else cart[id] = next;
+      renderMenu();
+      updateCartBar();
+    }
+
+    function getCartTotals() {
+      let total = 0;
+      let count = 0;
+      const lines = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = MENU_ITEMS.find((i) => i.id == id);
+        if (!item) continue;
+        const sub = item.price * qty;
+        total += sub;
+        count += qty;
+        lines.push({ ...item, qty, sub });
+      }
+      return { total, count, lines };
+    }
+
+    function updateCartBar() {
+      const { total, count } = getCartTotals();
+      const bar = document.getElementById("cartBar");
+      document.getElementById("barTotal").textContent = formatPrice(total);
+      document.getElementById("barCount").textContent = count === 1 ? "صنف واحد في السلة" : `${count} أصناف في السلة`;
+      bar.classList.toggle("show", count > 0);
+    }
+
+    function openModal() {
+      const { total, lines } = getCartTotals();
+      document.getElementById("cartList").innerHTML = lines
+        .map((l) => `<div class="cart-row"><span>${l.qty}× ${l.name}</span><span>${formatPrice(l.sub)}</span></div>`)
+        .join("");
+      document.getElementById("modalTotal").textContent = formatPrice(total);
+      document.getElementById("modalOverlay").classList.add("open");
+    }
+
+    function closeModal(e, force = false) {
+      if (force || e.target.id === "modalOverlay") {
+        document.getElementById("modalOverlay").classList.remove("open");
+      }
+    }
+
+    function sendToWhatsApp() {
+      const { total, lines } = getCartTotals();
+      if (lines.length === 0) return;
+
+      const note = document.getElementById("orderNote").value.trim();
+      let msg = `*طلب جديد - ${CONFIG.restaurantName}*\n\n`;
+      lines.forEach((l) => {
+        msg += `• ${l.qty}× ${l.name} (${formatPrice(l.sub)})\n`;
+      });
+      msg += `\n*الإجمالي:* ${formatPrice(total)}`;
+      if (note) msg += `\n*ملاحظات / العنوان:* ${note}`;
+
+      const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
+    }
+
+    renderCategories();
+    renderMenu();
+  </script>
+</body>
+</html>
